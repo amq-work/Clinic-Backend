@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Appointment {
+  id               String   @id @default(uuid())
+  patient_name     String
+  phone            String
+  email            String?
+  service          String
+  appointment_date DateTime
+  slot_id          String
+  notes            String?
+  status           String   @default("Pending") // Pending, Confirmed, Completed, Cancelled
+  created_at       DateTime @default(now())
+
+  time_slot        TimeSlot @relation(fields: [slot_id], references: [id])
+}
+
+model TimeSlot {
+  id           String        @id @default(uuid())
+  start_time   String        // e.g. "09:00"
+  end_time     String        // e.g. "09:30"
+  availability Boolean       @default(true)
+  appointments Appointment[]
+}
+
+model Inquiry {
+  id           String   @id @default(uuid())
+  patient_name String
+  contact      String
+  message      String
+  status       String   @default("Unread") // Unread, Read
+  created_at   DateTime @default(now())
+}
